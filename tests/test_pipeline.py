@@ -120,12 +120,25 @@ def test_calibration_retries_on_0_or_4095_and_saves(tmp_path: Path) -> None:
 
 
 def test_validation_rules_flex_and_mpu(caplog) -> None:
-    calib = make_calibration()
+    # Use calibration with ADC headroom on both sides so norm=-1.0 / 2.0 boundaries
+    # do not collide with ADC rail (0 / 4095) checks:
+    # thumb: straight=1500, bent=2000 (range=500 -> valid raw in [1000, 2500])
+    # index: straight=2500, bent=1800 (range=700 -> valid raw in [1100, 3200])
+    calib = CalibrationData(
+        fingers={
+            "thumb": FingerCalibration(straight_value=1500.0, bent_value=2000.0),
+            "index": FingerCalibration(straight_value=2500.0, bent_value=1800.0),
+            "middle": FingerCalibration(straight_value=1200.0, bent_value=2400.0),
+            "ring": FingerCalibration(straight_value=2800.0, bent_value=1400.0),
+            "little": FingerCalibration(straight_value=1100.0, bent_value=2100.0),
+        },
+        gyro_offsets={"gx": 10.0, "gy": -20.0, "gz": 5.0},
+    )
     stats = ValidationStats()
 
-    # Valid frame: thumb=1500 (norm 0.5), index=2250 (norm 0.5), large valid MPU values
+    # Valid frame: thumb=1750 (norm 0.5), index=2150 (norm 0.5), large valid MPU values
     # MPU values like 16384 or -15000 must NOT be rejected by flex range rule
-    valid_line = "1500,2250,1800,2100,1600,16384,-15000,5000,20,-30,15"
+    valid_line = "1750,2150,1800,2100,1600,16384,-15000,5000,20,-30,15"
     f_ok, err = parse_frame_line(valid_line, timestamp=1.0)
     assert err is None and f_ok is not None
     vf, causes = validate_and_calibrate_frame(f_ok, calib)
@@ -135,28 +148,28 @@ def test_validation_rules_flex_and_mpu(caplog) -> None:
     assert vf.gz == pytest.approx(10.0)   # 15 - 5
     stats.record_valid()
 
-    # Boundary valid: thumb at norm=-0.5 (500) and index at norm=1.5 (750)
-    boundary_line = "500,750,1800,2100,1600,100,200,16384,10,-20,5"
+    # Boundary valid: thumb at norm=-1.0 (1000) and index at norm=2.0 (1100)
+    boundary_line = "1000,1100,1800,2100,1600,100,200,16384,10,-20,5"
     f_bnd, _ = parse_frame_line(boundary_line, timestamp=1.1)
     vf_bnd, causes_bnd = validate_and_calibrate_frame(f_bnd, calib)
     assert vf_bnd is not None and causes_bnd == []
 
     bad_cases = [
-        ("1500,0,1800,2100,1600,100,200,16384,10,-20,5", "flex:index:adc_rail_0"),
-        ("4095,2250,1800,2100,1600,100,200,16384,10,-20,5", "flex:thumb:adc_rail_4095"),
-        # thumb straight=1000, bent=2000, range=1000 -> <500 or >2500 fails
-        ("499,2250,1800,2100,1600,100,200,16384,10,-20,5", "flex:thumb:out_of_range"),
-        ("2501,2250,1800,2100,1600,100,200,16384,10,-20,5", "flex:thumb:out_of_range"),
-        # index straight=3000, bent=1500, range=1500 -> >3750 (norm<-0.5) or <750 (norm>1.5) fails
-        ("1500,3751,1800,2100,1600,100,200,16384,10,-20,5", "flex:index:out_of_range"),
-        ("1500,749,1800,2100,1600,100,200,16384,10,-20,5", "flex:index:out_of_range"),
+        ("1750,0,1800,2100,1600,100,200,16384,10,-20,5", "flex:index:adc_rail_0"),
+        ("4095,2150,1800,2100,1600,100,200,16384,10,-20,5", "flex:thumb:adc_rail_4095"),
+        # thumb straight=1500, bent=2000, range=500 -> <1000 (norm<-1.0) or >2500 (norm>2.0) fails
+        ("999,2150,1800,2100,1600,100,200,16384,10,-20,5", "flex:thumb:out_of_range"),
+        ("2501,2150,1800,2100,1600,100,200,16384,10,-20,5", "flex:thumb:out_of_range"),
+        # index straight=2500, bent=1800, range=700 -> >3200 (norm<-1.0) or <1100 (norm>2.0) fails
+        ("1750,3201,1800,2100,1600,100,200,16384,10,-20,5", "flex:index:out_of_range"),
+        ("1750,1099,1800,2100,1600,100,200,16384,10,-20,5", "flex:index:out_of_range"),
         # MPU failed I2C / NaN
-        ("1500,2250,1800,2100,1600,nan,nan,nan,nan,nan,nan", "mpu:i2c_failed_or_nan"),
+        ("1750,2150,1800,2100,1600,nan,nan,nan,nan,nan,nan", "mpu:i2c_failed_or_nan"),
         # MPU all six 0
-        ("1500,2250,1800,2100,1600,0,0,0,0,0,0", "mpu:all_zero"),
+        ("1750,2150,1800,2100,1600,0,0,0,0,0,0", "mpu:all_zero"),
         # MPU saturated (-32768 and +32767/32768)
-        ("1500,2250,1800,2100,1600,-32768,200,16384,10,-20,5", "mpu:saturated:ax"),
-        ("1500,2250,1800,2100,1600,100,200,16384,10,-20,32768", "mpu:saturated:gz"),
+        ("1750,2150,1800,2100,1600,-32768,200,16384,10,-20,5", "mpu:saturated:ax"),
+        ("1750,2150,1800,2100,1600,100,200,16384,10,-20,32768", "mpu:saturated:gz"),
     ]
 
     with caplog.at_level(logging.WARNING):

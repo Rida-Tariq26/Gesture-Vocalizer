@@ -1,0 +1,98 @@
+@layer reset, base, theme, components, utilities;
+
+:root {
+  color-scheme: dark;
+
+  --in-oklab: ;
+
+  /* Core Navy, Black & Electric Cyan Palette */
+  --bg-void: #02050c;
+  --bg-abyss: #050d1e;
+  --bg-navy: #0a1936;
+  --bg-navy-elevated: #0f254f;
+  --surface-glass: color-mix(in oklab, var(--bg-navy) 62%, var(--bg-void));
+  --surface-card: color-mix(in oklab, var(--bg-navy) 48%, #030712);
+
+  --accent-cyan: #00d4ff;
+  --accent-cyan-soft: #38bdf8;
+  --accent-blue: #2563eb;
+  --accent-emerald: #22d3ee;
+  --accent-amber: #f59e0b;
+  --accent-danger: #f87171;
+
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+
+  --border-subtle: color-mix(in oklab, var(--accent-cyan-soft) 18%, transparent);
+  --border-glow: color-mix(in oklab, var(--accent-cyan) 42%, transparent);
+
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", ui-monospace, SFMono-Regular, monospace;
+
+  --shadow-stage:
+    0 24px 70px -20px rgba(0, 0, 0, 0.85),
+    0 0 60px -18px color-mix(in oklab, var(--accent-cyan) 18%, transparent),
+    inset 0 1px 0 color-mix(in oklab, white 9%, transparent);
+
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 28px;
+  --radius-pill: 999px;
+}
+
+@supports (background: linear-gradient(in oklab, white, black)) {
+  :root {
+    --in-oklab: in oklab;
+  }
+}
+
+@layer reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+  }
+
+  button,
+  input {
+    font: inherit;
+    color: inherit;
+  }
+}
+
+@layer base {
+  body {
+    min-block-size: 100dvh;
+    font-family: var(--font-sans);
+    color: var(--text-primary);
+    background-color: var(--bg-void);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  :where(button, input, a):focus-visible {
+    outline: 2px solid var(--accent-cyan);
+    outline-offset: 3px;
+  }
+}
+
+@layer utilities {
+  .visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
+  }
+}

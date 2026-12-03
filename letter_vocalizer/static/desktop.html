@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Letter Vocalizer | Desktop Display</title>
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/desktop.css">
+</head>
+<body>
+  <div class="desktop-shell">
+    <header class="desktop-header">
+      <h1 class="brand-title">Letter <span class="brand-accent">Vocalizer</span></h1>
+    </header>
+
+    <main class="stage-area" aria-label="Letter display stage">
+      <section class="letter-card" id="letter-card" aria-label="Current letter">
+        <div class="letter-ring" id="letter-ring" aria-hidden="true"></div>
+
+        <div class="letter-viewport">
+          <p
+            class="letter-glyph is-placeholder"
+            id="letter-display"
+            aria-live="polite"
+            aria-atomic="true"
+            aria-label="Current letter: none"
+          >&mdash;</p>
+        </div>
+
+        <div class="speech-indicator" id="speech-indicator" aria-live="off">
+          <span class="waveform" aria-hidden="true">
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+          </span>
+          <span id="speech-status-text">Audio Ready</span>
+        </div>
+      </section>
+    </main>
+
+    <footer class="desktop-dock" aria-label="Recent letters and audio controls">
+      <div class="history-panel">
+        <div class="previous-letter-group">
+          <span class="dock-label" id="previous-label">Last Received</span>
+          <span
+            class="previous-badge is-empty"
+            id="previous-letter"
+            aria-labelledby="previous-label"
+          >&mdash;</span>
+        </div>
+
+        <ul class="history-trail" id="history-trail" aria-label="Recent letter history"></ul>
+      </div>
+
+      <div class="audio-controls">
+        <button
+          type="button"
+          class="unlock-audio-btn"
+          id="unlock-audio-btn"
+          hidden
+        >Enable Browser Audio</button>
+
+        <div class="switch-control">
+          <label class="dock-label" id="speech-toggle-label" for="speech-toggle">Speech</label>
+          <button
+            type="button"
+            class="switch-btn"
+            id="speech-toggle"
+            role="switch"
+            aria-checked="true"
+            aria-labelledby="speech-toggle-label"
+          >
+            <span class="switch-thumb" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <div class="volume-control">
+          <label class="dock-label" for="volume-slider">Volume</label>
+          <input
+            class="volume-slider"
+            id="volume-slider"
+            type="range"
+            min="0"
+            max="100"
+            step="1"
+            value="90"
+            aria-valuetext="90%"
+          >
+          <output class="volume-value" id="volume-output" for="volume-slider">90%</output>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="/static/js/desktop.js"></script>
+</body>
+</html>

@@ -14,9 +14,10 @@ ADC_MAX: int = 4095
 DEFAULT_STRAIGHT_THRESHOLD: float = 0.33
 DEFAULT_BENT_THRESHOLD: float = 0.66
 
-# Allowed normalized flex range before discarding: [-0.5, 1.5]
-NORM_MIN_VALID: float = -0.5
-NORM_MAX_VALID: float = 1.5
+# Allowed normalized flex range before discarding: [-1.0, 2.0]
+# (discard if more than |bent - straight| beyond straight or bent)
+NORM_MIN_VALID: float = -1.0
+NORM_MAX_VALID: float = 2.0
 
 # MPU6050 raw 16-bit saturation bounds (+/-32768; int16 max is 32767)
 MPU_SAT_NEG: int = -32768

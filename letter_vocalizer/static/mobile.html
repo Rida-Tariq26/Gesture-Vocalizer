@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Letter Vocalizer | Mobile Sender</title>
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/mobile.css">
+</head>
+<body>
+  <div class="mobile-shell">
+    <header class="mobile-header">
+      <h1 class="mobile-title">Letter <span class="mobile-title-accent">Sender</span></h1>
+
+      <div
+        class="connection-badge"
+        id="connection-badge"
+        data-status="disconnected"
+        role="status"
+        aria-live="polite"
+      >
+        <span class="connection-dot" aria-hidden="true"></span>
+        <span id="connection-label">Connecting&hellip;</span>
+      </div>
+    </header>
+
+    <main class="mobile-main">
+      <section class="sender-card" aria-label="Send a letter to desktop">
+        <form class="sender-form" id="send-form" novalidate>
+          <div class="input-header">
+            <label class="input-label" for="letter-input">Enter a Letter</label>
+            <span class="input-hint" id="letter-hint">
+              Type a single letter (A&ndash;Z) to display and speak on desktop
+            </span>
+          </div>
+
+          <div class="letter-input-wrap">
+            <input
+              class="letter-input"
+              id="letter-input"
+              name="letter"
+              type="text"
+              inputmode="text"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="characters"
+              spellcheck="false"
+              maxlength="2"
+              placeholder="A"
+              aria-describedby="letter-hint letter-error"
+              aria-invalid="false"
+              required
+            >
+          </div>
+
+          <p class="error-text" id="letter-error" role="alert"></p>
+
+          <button class="send-btn" id="send-btn" type="submit" disabled>
+            <span>Send</span>
+          </button>
+        </form>
+
+        <div
+          class="feedback-banner"
+          id="feedback-banner"
+          role="status"
+          aria-live="polite"
+        ></div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="/static/js/mobile.js"></script>
+</body>
+</html>
